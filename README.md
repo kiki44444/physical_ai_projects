@@ -1,10 +1,23 @@
 # physical_ai_projects
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![Isaac Sim](https://img.shields.io/badge/Isaac%20Sim-76B900?style=flat-square&logo=nvidia&logoColor=white)
+![ROS 2](https://img.shields.io/badge/ROS%202-22314E?style=flat-square&logo=ros&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=flat-square&logo=ubuntu&logoColor=white)
+
+## Overview
+This project covers the basics of controlling Franka panda robot and imitation learning in Isaac sim.
+
+## Project structure
+```text
+```
+
 ## GPU setting
-- Cloud GPU from runpod
-- Task 1 ~ 8 : Issac sim 4.0 which is relatively low version. Since runpod only offers TCP, viewing the remote server screen was impossible because Issac streaming service requires UDP.
+- remote GPU from Runpod
+- Task 1 ~ 8 : Issac sim 4.0. Since runpod only offers TCP, viewing the remote server screen was impossible because Issac streaming service requires UDP.
 - Task 9 ~ : Issac sim 6.1.0 (found another runpod template)
 <details>
-<summary><strong>Server setting up for Issac sim 4.0</strong></summary>
+<summary><strong>Server setting for Issac sim 4.0</strong></summary>
 
 1. Create runpod server with the template beloew
    - From: https://github.com/Sa3d-99/runpod_noVNC_isaac_sim
@@ -232,7 +245,7 @@ cd ~/Desktop/physical_ai_projects/project03_bcmodel/10_recoder
 ```
 </details>
 
-# project #1: Franka pandas basics
+## project structure
 ### task1: Reading the current joint position
 - 01_read_joint.py
 ```python
