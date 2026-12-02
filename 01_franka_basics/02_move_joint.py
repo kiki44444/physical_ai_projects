@@ -1,5 +1,4 @@
 from omni.isaac.kit import SimulationApp
-
 simulation_app = SimulationApp({"headless": True})
 
 from omni.isaac.core import World
@@ -27,11 +26,16 @@ world.reset()
 from omni.isaac.core.utils.types import ArticulationAction
 import numpy as np
 
-# radian
+# move to position q
 q = np.array([0.0, -0.5, 0.0, -2.0 , 0.0, 1.5, 0.7, 0.04, 0.04])
+
+# generate an action with the target position q
 action = ArticulationAction(joint_positions=q)
+
+# convey the action to the robot
 franka.apply_action(action)
 
+# 200 times of physical simulations
 for _ in range(200):
     world.step(render=False)
 

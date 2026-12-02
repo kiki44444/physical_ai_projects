@@ -9,8 +9,89 @@
 This project covers the basics of controlling Franka panda robot and imitation learning in Isaac sim.
 
 ## Project structure
+
+## Project structure
 ```text
+|   .gitignore
+|   README.md
++---01_franka_basics
+|       01_read_joint.py
+|       02_move_joint.py
+|       03_move_cartesian_01.py
+|       04_move_cartesian_02.py
+|
++---02_ros2
+|   |   05_pick_and_place.py
+|   |   06_ros2_publish.py
+|   |   07_ros2_command.py
+|   |
+|   \---08_tasks
+|           grasp_calibration.py
+|           pick_place.py
+|           precise_placement.py
+|
++---03_behavior_cloning
+|   +---09_teleoperation
+|   |       gui_teleop.py
+|   |       keyboard_control.py
+|   |       README.md
+|   |
+|   +---10_recoder
+|   |       keyboard_control.py
+|   |       README.md
+|   |       record_demonstrations.py
+|   |
+|   \---11_behavior_cloning
+|           check_dataset.py
+|           dataset.py
+|           evaluate.py
+|           model.py
+|           train.py
+|           train_log.txt
+|
++---04_vision_behavior_cloning
+|   |   dataset.py
+|   |   evaluate.py
+|   |   evaluate_vbc_offline.py
+|   |   evaluate_vision_12d.log
+|   |   finetune_place.py
+|   |   finetune_place_v2.py
+|   |   place_action_analysis.png
+|   |   place_action_loss_v2.png
+|   |   plot_place_actions.py
+|   |   record_demonstration.py
+|   |   train.py
+|   |   train_12d_new.log
+|   |   train_12d_zweighted.log
+|   |   train_loss_v2.log
+|   |   vbc_model.py
+|   |   z_action_analysis_12d.log
+|   |   z_action_comparison_12d.csv
+|   |   z_action_comparison_zweighted.csv
+|   \---z_action_comparison_zweighted.csv
+|
++---04_vision_behavior_cloning_auto
+|   |   evaluate_auto_12d.py
+|   |   generate_expert_demos.py
+|   |   offline_test_12d.py
+|   |   README.md
+|   |   train.log
+|   |   train_auto_12d.py
+|   |   validate_auto_demos.py
+|   \---vbc_model.py
+|
++---05_action_chunking
+|   |   act_dataset.py
+|   |   act_eval_results.csv
+|   |   act_model.py
+|   |   evaluate_act.py
+|   |   README.md
+|   \---train_act.py
+|
+\---06_vision_language_action
+        generate_vla_demos.py
 ```
+
 
 ## GPU setting
 - remote GPU from Runpod

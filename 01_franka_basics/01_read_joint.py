@@ -1,5 +1,4 @@
 from omni.isaac.kit import SimulationApp
-
 simulation_app = SimulationApp({"headless": True})
 
 from omni.isaac.core import World
@@ -22,6 +21,7 @@ franka = world.scene.add(
 
 world.reset()
 
+# 7 arm DOFs, 2 finger DOFs
 print("DOF names:")
 print(franka.dof_names)
 
