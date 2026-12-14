@@ -10,47 +10,37 @@ from omni.isaac.franka.controllers import RMPFlowController
 
 # world
 world = World(stage_units_in_meters=1.0)
+# add a ground plane, a flat floor at z=0
 world.scene.add_default_ground_plane()
-
 
 # franka
 franka_url = (
     "http://omniverse-content-production.s3-us-west-2.amazonaws.com/"
     "Assets/Isaac/4.0/Isaac/Robots/Franka/franka.usd"
 )
+franka = world.scene.add(Franka(prim_path="/World/Franka", name="franka", usd_path=franka_url))
 
-franka = world.scene.add(
-    Franka(
-        prim_path="/World/Franka",
-        name="franka",
-        usd_path=franka_url,
-    )
-)
-
-# cube (center)
+# cube (center position)
 cube_pos = np.array([0.5, 0.0, 0.025])
-
 cube = world.scene.add(
     DynamicCuboid(
         prim_path="/World/Cube",
         name="cube",
         position=cube_pos,
         scale=np.array([0.05, 0.05, 0.05]),
-        mass=0.05,
+        mass=0.05, # kg
     )
 )
 
 world.reset()
 
-# cartesian
-controller = RMPFlowController(
-    name = "franka_rmpflow_controller",
-    robot_articulation=franka
-)
+# RMPFlow motion controller
+controller = RMPFlowController(name = "franka_controller", robot_articulation=franka)
 
 # functions
 def move_to(target, steps=300):
     for _ in range(steps):
+        # compute actions based on target EE pos
         action = controller.forward(target_end_effector_position=target)
         franka.apply_action(action)
         world.step(render=False)
@@ -82,30 +72,21 @@ place = target + np.array([0.0, 0.0, 0.05])
 # state sequence
 print("pre grap")
 move_to(pre_grap)
-
 print("descend")
 move_to(grasp)
-
 print("close gripper")
 close_gripper()
-
 print("lift")
 move_to(lift)
-
 print(f"Cube position after lift {cube.get_world_pose()[0]}")
-
 print(" move to target")
 move_to(pre_place)
-
 print("lower")
 move_to(place)
-
 print("open gripper")
 open_gripper()
-
 print("retreat")
 move_to(pre_place)
-
 print(f"final cube position: {cube.get_world_pose()[0]}")
 
 simulation_app.close()

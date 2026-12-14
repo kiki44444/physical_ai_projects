@@ -11,25 +11,17 @@ franka_url = (
     "http://omniverse-content-production.s3-us-west-2.amazonaws.com/"
     "Assets/Isaac/4.0/Isaac/Robots/Franka/franka.usd"
 )
-
-franka = world.scene.add(
-    Franka(
-        prim_path="/World/Franka",
-        name="franka",
-        usd_path=franka_url,
-    )
-)
+franka = world.scene.add(Franka(prim_path="/World/Franka", name="franka", usd_path=franka_url))
 
 world.reset()
 
-# move the joints
 from omni.isaac.core.utils.types import ArticulationAction
 import numpy as np
 
-# move to position q
+# target joint config q
 q = np.array([0.0, -0.5, 0.0, -2.0 , 0.0, 1.5, 0.7, 0.04, 0.04])
 
-# generate an action with the target position q
+# generate an action with q
 action = ArticulationAction(joint_positions=q)
 
 # convey the action to the robot

@@ -10,14 +10,7 @@ franka_url = (
     "http://omniverse-content-production.s3-us-west-2.amazonaws.com/"
     "Assets/Isaac/4.0/Isaac/Robots/Franka/franka.usd"
 )
-
-franka = world.scene.add(
-    Franka(
-        prim_path="/World/Franka",
-        name="franka",
-        usd_path=franka_url,
-    )
-)
+franka = world.scene.add(Franka(prim_path="/World/Franka", name="franka", usd_path=franka_url))
 
 world.reset()
 
