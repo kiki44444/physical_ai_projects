@@ -1,7 +1,7 @@
-## 05_pick_and_place
+## 01_pick_and_place
 explored the simplest pick and place task
 
-##  06_ros2_publish
+## 02_ros2_publish
 publish the robot states
 - ROS2: a communication infra for exchanging robot info between software components
 - node: software component, in this code it's a ros2 node
@@ -16,10 +16,10 @@ publish the robot states
 - For example,
 Publisher (node A: franka_publisher) --- jointstates ----> Topic -------> Subscriber (node C: robot vision)
 
-##  07_ros2_command
+## 03_ros2_command
 - Subscriber: listen to the Topic (/joint_command) and execute a callback.
 
-## 08_tasks/
+## 04_tasks/
 1. precise_placement.py
     - Goal: move a cuboid(block) to the target pos
 

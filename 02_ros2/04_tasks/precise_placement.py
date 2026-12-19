@@ -38,8 +38,8 @@ MIN_PLACE_Z = -0.03
 MAX_PLACE_Z = 0.12
 
 # !
-# Isaac Sim: [w, x, y, z]
-# SciPy:     [x, y, z, w]
+# Isaac sim: [w, x, y, z]
+# Scipy:     [x, y, z, w]
 
 def wxyz_to_xyzw(q):
     """
@@ -103,25 +103,24 @@ for _ in range(100):
     world.step(render=True)
 
 
-# ROBOT REFERENCES
+# robot ref
 left_finger = XFormPrim(prim_path="/World/Franka/panda_leftfinger")
 right_finger = XFormPrim(prim_path="/World/Franka/panda_rightfinger")
 hand = XFormPrim(prim_path="/World/Franka/panda_hand")
-controller = RMPFlowController(name="franka_rmpflow_controller", robot_articulation=franka)
+controller = RMPFlowController(name="franka_controller", robot_articulation=franka)
 
-# ORIENTATION
-initial_orientation = euler_angles_to_quat(np.array([0.0, np.pi, 0.0]))
-
+# orientation
+init_orientation = euler_angles_to_quat(np.array([0.0, np.pi, 0.0]))
 rotation_90 = yaw_quaternion(TARGET_YAW_DEG)
 
-# Rotate the commanded hand orientation about world Z.
-final_orientation = quat_multiply(rotation_90, initial_orientation,)
+# rotate the commanded hand orientation about world Z.
+final_orientation = quat_multiply(rotation_90, init_orientation,)
 
 # Initial block orientation is identity.
 target_block_orientation = rotation_90.copy()
 
 
-# HELPERS
+# helper funcs
 def get_gripper_center():
     left, _ = left_finger.get_world_pose()
     right, _ = right_finger.get_world_pose()
@@ -202,20 +201,20 @@ def rotate_gripper_at_height(position, q_start, q_end):
         move_to(position, q, steps=80)
 
 
-# TASK START
+# task start
 print("TASK:  PRECISE PLACEMENT")
 print("Block size:", BLOCK_SIZE)
-print("Start:", BLOCK_START)
-print("Target:", TARGET_POSITION)
+print("Start:", INITIAL_POS)
+print("Target:", TARGET_POS)
 print("Target yaw:", TARGET_YAW_DEG)
 print("Grasp Z:", GRASP_Z)
 
 print("1. PRE-GRASP")
 open_gripper()
-move_to(np.array([BLOCK_START[0], BLOCK_START[1], SAFE_Z]), initial_orientation, steps=450)
+move_to(np.array([INITIAL_POS[0], INITIAL_POS[1], SAFE_Z]), init_orientation, steps=450)
 
 print("2. DESCEND")
-move_to(np.array([BLOCK_START[0], BLOCK_START[1], GRASP_Z]), initial_orientation, steps=450)
+move_to(np.array([INITIAL_POS[0], INITIAL_POS[1], GRASP_Z]), init_orientation, steps=450)
 
 print("3. GRASP")
 close_gripper()
