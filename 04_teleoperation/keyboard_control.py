@@ -14,7 +14,6 @@ KEYS = {
     'q': (0, 0, STEP), 'e': (0, 0, -STEP),
 }
 
-
 def main():
     if not sys.stdin.isatty():
         raise RuntimeError("Run this script in an interactive SSH terminal")

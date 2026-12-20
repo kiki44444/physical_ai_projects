@@ -20,7 +20,7 @@ franka_url = (
 )
 franka = world.scene.add(Franka(prim_path="/World/Franka", name="franka", usd_path=franka_url))
 
-# cube (center position)
+# cube
 cube_pos = np.array([0.5, 0.0, 0.025])
 cube = world.scene.add(
     DynamicCuboid(
@@ -28,7 +28,7 @@ cube = world.scene.add(
         name="cube",
         position=cube_pos,
         scale=np.array([0.05, 0.05, 0.05]),
-        mass=0.05, # kg
+        mass=0.05 # kg
     )
 )
 

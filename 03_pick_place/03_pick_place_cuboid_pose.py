@@ -57,26 +57,25 @@ def quat_multiply(q1, q2):
     """
     Compose two rotations, applying q2 followed by q1
     """
+    # convert quaternion into Rotation obj
     r1 = R.from_quat(wxyz_to_xyzw(q1))
     r2 = R.from_quat(wxyz_to_xyzw(q2))
+    # r1 * r2: rotation composition
     return xyzw_to_wxyz((r1 * r2).as_quat())
 
 def quat_error_deg(q1, q2):
     q1 = np.asarray(q1, dtype=float)
     q2 = np.asarray(q2, dtype=float)
 
+    # normalization into unit quaternion
     q1 = q1 / np.linalg.norm(q1)
     q2 = q2 / np.linalg.norm(q2)
 
     dot = np.clip(abs(np.dot(q1, q2)), 0.0, 1.0)
-
     return np.degrees(2.0 * np.arccos(dot))
 
 def yaw_quaternion(degrees):
-    return xyzw_to_wxyz(
-        R.from_euler("z", degrees, degrees=True).as_quat()
-    )
-
+    return xyzw_to_wxyz(R.from_euler("z", degrees, degrees=True).as_quat())
 
 
 world = World(stage_units_in_meters=1.0)
@@ -96,12 +95,10 @@ from omni.isaac.core.utils.viewports import set_camera_view
 set_camera_view(
     eye=np.array([1.5, 1.5, 1.2]),
     target=np.array([0.45, 0.15, 0.1]),
-    camera_prim_path="/OmniverseKit_Persp"
-)
+    camera_prim_path="/OmniverseKit_Persp")
 
 for _ in range(100):
     world.step(render=True)
-
 
 # robot ref
 left_finger = XFormPrim(prim_path="/World/Franka/panda_leftfinger")
@@ -109,7 +106,7 @@ right_finger = XFormPrim(prim_path="/World/Franka/panda_rightfinger")
 hand = XFormPrim(prim_path="/World/Franka/panda_hand")
 controller = RMPFlowController(name="franka_controller", robot_articulation=franka)
 
-# orientation
+# initial target orientation
 init_orientation = euler_angles_to_quat(np.array([0.0, np.pi, 0.0]))
 rotation_90 = yaw_quaternion(TARGET_YAW_DEG)
 
@@ -119,9 +116,11 @@ final_orientation = quat_multiply(rotation_90, init_orientation,)
 # Initial block orientation is identity.
 target_block_orientation = rotation_90.copy()
 
-
 # helper funcs
 def get_gripper_center():
+    """
+    Get the position of the center of gripper
+    """
     left, _ = left_finger.get_world_pose()
     right, _ = right_finger.get_world_pose()
     return (left + right) / 2.0
@@ -132,27 +131,27 @@ def get_finger_separation():
     return float(np.linalg.norm(left - right))
 
 def get_block_pose():
+    """
+    return:
+        p: position [x, y, z]
+        q: orientation [w, x, y, z] quaternion
+    """
     p, q = block.get_world_pose()
     return p.copy(), q.copy()
 
 def move_to(position, orientation, steps=350):
     position = np.asarray(position, dtype=float)
-
     for _ in range(steps):
         action = controller.forward(
             target_end_effector_position=position,
-            target_end_effector_orientation=orientation,
-        )
+            target_end_effector_orientation=orientation)
         franka.apply_action(action)
         world.step(render=True)
-
     center = get_gripper_center()
     block_pos, _ = get_block_pose()
-
-    print("  Target:", np.round(position, 4))
-    print("  Finger center:", np.round(center, 4))
-    print("  Block:", np.round(block_pos, 4))
-
+    print("Target pos:", np.round(position, 4))
+    print("Finger center pos:", np.round(center, 4))
+    print("Block pos:", np.round(block_pos, 4))
 
 def open_gripper(steps=200):
     franka.gripper.open()
@@ -164,45 +163,26 @@ def close_gripper(steps=300):
     for _ in range(steps):
         world.step(render=True)
 
-def print_state(label):
-    block_pos, block_quat = get_block_pose()
-    hand_pos, hand_quat = hand.get_world_pose()
-
-    print("\n" + "=" * 50)
-    print(label)
-    print("=" * 50)
-    print("Block position:", np.round(block_pos, 4))
-    print("Block quaternion:", np.round(block_quat, 4))
-    print("Hand position:", np.round(hand_pos, 4))
-    print("Hand quaternion:", np.round(hand_quat, 4))
-    print("Finger center:", np.round(get_gripper_center(), 4))
-    print("Finger separation:", round(get_finger_separation(), 4))
-
-
 def rotate_gripper_at_height(position, q_start, q_end):
-    """Interpolate the desired hand orientation using SLERP."""
-
+    """Interpolate the desired hand orientation using SLERP"""
     r_start = R.from_quat(wxyz_to_xyzw(q_start))
     r_end = R.from_quat(wxyz_to_xyzw(q_end))
 
+    # r_start.inv(): inverse rotation
     relative = r_start.inv() * r_end
+    # Rotation obj -> rotation vector
     rotation_vector = relative.as_rotvec()
 
-    for i in range(1, ROTATION_STEPS + 1):
-        alpha = i / ROTATION_STEPS
-
-        interpolated = (
-            r_start
-            * R.from_rotvec(alpha * rotation_vector)
-        )
-
+    # interpolate the rotation and preceed the rotation into 20 stepes
+    # !: why not all at once, but split it into 20 steps?: direct rotation vs. interpolated rotation
+    for i in range(ROTATION_STEPS):
+        alpha = (i + 1) / ROTATION_STEPS
+        interpolated = r_start * R.from_rotvec(alpha * rotation_vector)
         q = xyzw_to_wxyz(interpolated.as_quat())
-
         move_to(position, q, steps=80)
 
-
 # task start
-print("TASK:  PRECISE PLACEMENT")
+print("TASK: PRECISE PLACEMENT (cuboid)")
 print("Block size:", BLOCK_SIZE)
 print("Start:", INITIAL_POS)
 print("Target:", TARGET_POS)
@@ -226,7 +206,6 @@ move_to(lift_position, initial_orientation, steps=550)
 
 block_after_lift, _ = get_block_pose()
 lift_amount = block_after_lift[2] - block_before_lift[2]
-
 print("lift amount:", round(lift_amount, 4))
 
 if lift_amount < 0.03:
@@ -236,81 +215,51 @@ if lift_amount < 0.03:
 
 print("5. ROTATE 90 DEGREES")
 # measure actual block and hand orientations before rotating
-block_before_rotation, block_q_before = get_block_pose()
-_, hand_q_before = hand.get_world_pose()
+block_pos_before, block_ori_before = get_block_pose()
+_, hand_ori_before = hand.get_world_pose()
 
+# conduct interpolated rotation
 rotate_gripper_at_height(lift_position, initial_orientation, final_orientation)
-block_after_rotation, block_q_after = get_block_pose()
-_, hand_q_after = hand.get_world_pose()
 
-actual_rotation = (R.from_quat(wxyz_to_xyzw(block_q_after)) * R.from_quat(wxyz_to_xyzw(block_q_before)).inv())
+block_pos_after, block_ori_after = get_block_pose()
+_, hand_ori_after = hand.get_world_pose()
 
-actual_rotation_angle = np.degrees(actual_rotation.magnitude())
-print("Actual block rotation:", round(actual_rotation_angle, 3), "deg")
+actual_relative = R.from_quat(wxyz_to_xyzw(block_ori_after)) * R.from_quat(wxyz_to_xyzw(block_ori_before)).inv()
+# into degree
+actual_rotation_angle = np.degrees(actual_relative.magnitude())
+print("Actual block rotation:", round(actual_rotation_angle, 3), "degree")
 
 
 print("6. MOVE ABOVE TARGET")
 pre_place = np.array([TARGET_POSITION[0], TARGET_POSITION[1], SAFE_Z])
-
 move_to(pre_place, final_orientation, steps=650)
-print_state("ABOVE TARGET")
 
 
-# 7. MEASURE ACTUAL GRASP OFFSET
-
-print("7. CALCULATE PLACE HEIGHT")
-
-block_pos, block_q = get_block_pose()
-center = get_gripper_center()
-
-# Actual world-frame vertical offset while holding block.
-block_relative_z = block_pos[2] - center[2]
-
-# Empirical RMPFlow target -> finger center offset.
-controller_center_offset_z = center[2] - pre_place[2]
-
-desired_center_z = TARGET_POSITION[2] - block_relative_z
-
-place_z = desired_center_z - controller_center_offset_z
-
-print("Block relative Z:", round(block_relative_z, 4))
-print("Controller center offset Z:", round(controller_center_offset_z, 4))
-print("Calculated place Z:", round(place_z, 4))
-
-if not (MIN_PLACE_Z <= place_z <= MAX_PLACE_Z):
-    print("PLACE HEIGHT OUT OF SAFE CALIBRATION RANGE")
-    simulation_app.close()
-    raise SystemExit(1)
-
-print("8. PRECISE LOWERING")
+print("7. PRECISE LOWERING")
 place_position = np.array([TARGET_POSITION[0], TARGET_POSITION[1], place_z])
 move_to(place_position, final_orientation, steps=500)
 
-print("9. RELEASE")
+
+print("8. RELEASE")
 open_gripper(steps=300)
 for _ in range(250):
     world.step(render=True)
 
-print("10. RETREAT")
+
+print("9. RETREAT")
 move_to(pre_place, final_orientation, steps=450)
 for _ in range(250):
     world.step(render=True)
 
-# evaluation
-final_pos, final_quat = get_block_pose()
 
+print("\nEVALATION")
+final_pos, final_ori = get_block_pose()
 position_error = np.linalg.norm(final_pos - TARGET_POSITION)
-
 xy_error = np.linalg.norm(final_pos[:2] - TARGET_POSITION[:2])
-
 orientation_error = quat_error_deg(final_quat, target_block_orientation)
-
 position_success = position_error < POSITION_TOLERANCE
 orientation_success = orientation_error < ORIENTATION_TOLERANCE_DEG
-
 success = position_success and orientation_success
-
-
 
 print("\nFINAL RESULT")
 print("Target position:", np.round(TARGET_POSITION, 4))

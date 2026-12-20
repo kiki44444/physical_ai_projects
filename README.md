@@ -11,6 +11,8 @@ This project covers the basics of controlling Franka panda robot and imitation l
 ```text
 |   .gitignore
 |   README.md
++---images/
+|
 +---01_franka_basics
 |       01_read_joint.py
 |       02_move_joint.py
@@ -18,37 +20,37 @@ This project covers the basics of controlling Franka panda robot and imitation l
 |       04_move_cartesian_02.py
 |
 +---02_ros2
-|   |   05_pick_and_place.py
-|   |   06_ros2_publish.py
-|   |   07_ros2_command.py
-|   |
-|   \---08_tasks
-|           grasp_calibration.py
-|           pick_place.py
-|           precise_placement.py
+|       01_ros2_publish.py
+|       02_ros2_command.py
+|       README.md
 |
-+---03_behavior_cloning
-|   +---09_teleoperation
-|   |       gui_teleop.py
-|   |       keyboard_control.py
-|   |       README.md
-|   |
-|   +---10_recoder
-|   |       keyboard_control.py
-|   |       README.md
-|   |       record_demonstrations.py
-|   |
-|   \---11_behavior_cloning
-|           check_dataset.py
-|           dataset.py
-|           evaluate.py
-|           model.py
-|           train.py
-|           train_log.txt
++---03_pick_place
+|       01_pick_place_cube_position.py
+|       02_pick_place_cube_pose.py
+|       03_pick_place_cuboid_pose.py
+|       README.md
 |
-+---04_vision_behavior_cloning
-|   |   dataset.py
-|   |   evaluate.py
++---04_teleoperation
+|       gui_teleop.py
+|       keyboard_control.py
+|       README.md
+|
++---05_demonstration
+|   |   gui_teleop.py
+|   |   keyboard_control.py
+|   |   README.md
+|   |   record_demonstrations.py
+|   |
+|   \---demonstrations/
+|
++---06_behavior_cloning_mlp
+|      dataset.py
+|      evaluate.py
+|      model.py
+|      README.md
+|      train.py
+|
++---07_vision_behavior_cloning_mlp
 |   |   evaluate_vbc_offline.py
 |   |   evaluate_vision_12d.log
 |   |   finetune_place.py
@@ -92,8 +94,8 @@ This project covers the basics of controlling Franka panda robot and imitation l
 
 ## GPU setting
 Remote GPU from Runpod (RTX5090)
-- task 01 ~ 03 : Issac sim 4.0. Since runpod only offers TCP, viewing the remote server screen was impossible because Issac streaming service requires UDP.
-- task 04 ~ : Issac sim 6.1.0 (found another runpod template)
+- task 01 ~ 05 : Issac sim 4.0. Since runpod only offers TCP, viewing the remote server screen was impossible because Issac streaming service requires UDP.
+- task 05 ~ : Issac sim 6.1.0 (found another runpod template)
 <details>
 <summary><strong>Server setting for Issac sim 4.0</strong></summary>
 
