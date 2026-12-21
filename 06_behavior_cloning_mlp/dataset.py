@@ -6,12 +6,6 @@ from torch.utils.data import Dataset
 class RobotDataset(Dataset):
     """
     Extract dataset from demonstration files
-
-    return:
-        observation of episode idx (n, 18)
-        acions of episode idx (n, 4)
-
-    * n = number of recorded frames
     """
     def __init__(self, data_dir):
         observations = []
@@ -47,8 +41,8 @@ class RobotDataset(Dataset):
                 observations.append(obs)
                 actions.append(action)
 
-        self.observations = torch.tensor(np.concatenate(observations), dtype=torch.float32)
-        self.actions = torch.tensor(np.concatenate(actions), dtype=torch.float32)
+        self.observations = torch.tensor(np.concatenate(observations), dtype=torch.float32) # (N, 18)
+        self.actions = torch.tensor(np.concatenate(actions), dtype=torch.float32)   # (N, 4)
 
         print("episodes:", len(files))
         print("observations:", self.observations.shape)
@@ -58,4 +52,11 @@ class RobotDataset(Dataset):
         return len(self.observations)
 
     def __getitem__(self, idx):
+        """
+        return:
+            observation of episode idx (n, 18)
+            acions of episode idx (n, 4)
+
+        * n = number of recorded frames
+        """
         return (self.observations[idx], self.actions[idx])

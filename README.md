@@ -51,44 +51,24 @@ This project covers the basics of controlling Franka panda robot and imitation l
 |      train.py
 |
 +---07_vision_behavior_cloning_mlp
-|   |   evaluate_vbc_offline.py
-|   |   evaluate_vision_12d.log
-|   |   finetune_place.py
-|   |   finetune_place_v2.py
-|   |   place_action_analysis.png
-|   |   place_action_loss_v2.png
-|   |   plot_place_actions.py
-|   |   record_demonstration.py
+|   |   dataset.py
+|   |   evaluate.py
+|   |   generate_demos.py
 |   |   train.py
-|   |   train_12d_new.log
-|   |   train_12d_zweighted.log
-|   |   train_loss_v2.log
-|   |   vbc_model.py
-|   |   z_action_analysis_12d.log
-|   |   z_action_comparison_12d.csv
-|   |   z_action_comparison_zweighted.csv
-|   \---z_action_comparison_zweighted.csv
-|
-+---04_vision_behavior_cloning_auto
-|   |   evaluate_auto_12d.py
-|   |   generate_expert_demos.py
-|   |   offline_test_12d.py
+|   |   model.py
+|   |   offline_test.py
 |   |   README.md
-|   |   train.log
-|   |   train_auto_12d.py
-|   |   validate_auto_demos.py
-|   \---vbc_model.py
+|   |   validate_demos.py
+|   |   
+|   \---vision_demonstrations
 |
-+---05_action_chunking
-|   |   act_dataset.py
-|   |   act_eval_results.csv
-|   |   act_model.py
-|   |   evaluate_act.py
-|   |   README.md
-|   \---train_act.py
-|
-\---06_vision_language_action
-        generate_vla_demos.py
+\---08_action_chunking
+    |   dataset.py
+    |   evaluate.py
+    |   offline_test_12d.py
+    |   README.md
+    |   train.py
+    \---model.py
 ```
 
 

@@ -1,36 +1,61 @@
-## Experimental Results
+# Transformer policy for pick and place
+## overview
+franka panda pick and place task with transformer
 
-We evaluated two vision-based manipulation policies for a Franka Panda pick-and-place task in NVIDIA Isaac Sim 6.1.
+## Isaac sim version
+isaac sim 6.1
 
-### Models
+## demonstration dataset
+100  expert demonstrations.
+- observation:
+  - visual obs: (224, 224, 3)
+  - robot state and goal: 15 dim
+    - joint_position : 9
+    - ee_position : 3
+    - action: EE target displacement and binary(open/close) gripper state
+- target: 4 dim
+  - gripper movement (displacement): dx, dy, dz
+  - gripper open/close
+  
+## Task
 
-- **Vision BC:** Pretrained ResNet18 + MLP, predicting a single action per observation.
-- **Action Chunking Transformer (ACT-style):** ResNet18 + Transformer, predicting 20 future actions per observation.
-- **Dataset:** Approximately 100 successful expert demonstrations.
-- **Observation:** RGB image (224 × 224) and 12-dimensional robot state.
-- **Action:** 3D end-effector target displacement and binary gripper command.
+1. Observe the robot and a cube at a randomized starting position.
+2. Move the end effector toward the cube.
+3. Descend and close the gripper.
+4. Lift the cube and move it toward the goal.
+5. Lower and release the cube.
 
-### Closed-Loop Evaluation
 
-| Metric | Vision BC | ACT (Chunk) | ACT (Receding) |
-|---|---:|---:|---:|
-| Success Rate | 20% | 40% | 40% |
-| Successful Episodes | 1/5 | 2/5 | 2/5 |
-| Mean Final XY Error | 14.2 cm | 10.1 cm | 15.8 cm |
-| Episode Duration Limit | 40 s | 60 s | 60 s |
+## Model architecture
+- Action Chunking Transformer : resnet18 + transformer, predicting 20 future actions per observation.
 
-### Key Findings
+```mermaid
+flowchart TD
+    A["robot state (B, 12)"] --> C
+    B["image (B, 3, 224, 224)"] --> D
 
-- Both action-chunking execution strategies achieved a 40% pick-and-place success rate in preliminary evaluations.
-- Chunk execution achieved a lower mean final XY error than receding-horizon execution.
-- Increasing the expert demonstration dataset from 20 to approximately 100 episodes reduced the Vision BC offline position MAE from 0.928 mm to 0.488 mm (~47% improvement).
+    C["state encoder: MLP (B, 256)"] --> E
+    D["vision encoder: resnet18 (B, 512)"] --> F
+    F["visual proj: Linear (B, 256)"] --> G
 
-### Limitations
+    E["+ state modality embedding (B, 256)"]
+    G["+ vision modality embedding (B, 256)"]
 
-Results are preliminary due to the small evaluation sample (5 episodes per configuration). BC and ACT were evaluated with different time limits, so their success rates are not directly comparable under identical conditions.
+    E --> H
+    G --> H
 
-The ACT-style model uses deterministic Transformer-based action chunking rather than the original CVAE-based ACT architecture.
+    H["memory (B, 2, 256)"] --> J
+    I["learnable action queries (B, 20, 256)"] --> J
 
-### Conclusion
+    J["transformer decoder x 3 (B, 20, 256)"]
 
-This project demonstrates an end-to-end vision-based robotic manipulation pipeline, including automated expert demonstration collection, imitation learning, Transformer-based action chunking, and closed-loop evaluation in Isaac Sim.
+    J --> K["Position Head (B, 20, 3)"]
+    J --> L["Gripper Head (B, 20, 1)"]
+
+    K --> M["20 future position displacements (dx, dy, dz)"]
+    L --> N["20 future open / close logits"]
+```
+
+## evaluation #1 closed-loop
+- Success Rate: 40%
+- Mean Final XY Error: 10.1 cm

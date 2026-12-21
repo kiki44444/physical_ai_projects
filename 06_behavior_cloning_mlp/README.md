@@ -7,13 +7,13 @@ Isaac Sim 6.1
 
 ## demonstration dataset
 - source (observation): 18 dim
-    - joint_position 9
-    - ee_position 3
-    - cube_position 3
-    - goal 3
+  - joint_position 9
+  - ee_position 3
+  - cube_position 3
+  - goal 3
 - target: 4 dim
-    - gripper movement: dx, dy, dz
-    - gripper open/close
+  - gripper movement: dx, dy, dz
+  - gripper open/close
 
 ## model architecture
 ```mermaid
@@ -30,9 +30,14 @@ flowchart TD
     E --> G["Open / Close score"]
 ```
 
+## training
+- BATCH_SIZE = 128
+- EPOCHS = 50
+- LR = 1e-3
+- optimizer: Adam
+  
 ## evaluation
-- The trained MLP policy is evaluated through closed-loop in Isaac Sim.
-    - closed-loop: recevie the feedback from the simulation (aka. observation) and use it to determine the next actions
+1. closed-loop test
 - At each control step, the policy receives an 18 dimensional observation including:
     - Robot joint positions (9)
     - End effector position (3)
@@ -49,3 +54,4 @@ flowchart TD
     - Final distance: L2 norm between the final cube position and the goal position in the x-y plane.
     - Mean final distance: average final distance across all evaluation episodes.
     - An episode is considered successful if the final XY distance is less than 0.05m.
+* closed-loop: recevie the feedback from the simulation (aka. observation) and use it to determine the next actions

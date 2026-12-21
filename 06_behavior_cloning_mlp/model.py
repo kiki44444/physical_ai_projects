@@ -12,7 +12,7 @@ class MLP(nn.Module):
 
         # gripper movement: dx, dy, dz
         self.position_head = nn.Linear(hidden_dim, 3)
-        # Gripper: open/close
+        # gripper: open/close
         self.gripper_head = nn.Linear(hidden_dim, 1)
 
     def forward(self, obs):
